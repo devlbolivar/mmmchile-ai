@@ -2,6 +2,7 @@
 
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
 import L from "leaflet";
+import { hasValidCoordinates } from "@/lib/utils/geolocation";
 import type { ChurchListItem } from "@/lib/types/church";
 
 const churchIconSvg = `
@@ -24,7 +25,13 @@ interface SingleChurchMapProps {
 }
 
 export default function SingleChurchMap({ church }: SingleChurchMapProps) {
-    if (church.latitude == null || church.longitude == null) return null;
+    if (!hasValidCoordinates(church)) {
+        return (
+            <div className="flex h-full items-center justify-center bg-[#E8E4DC] px-5 text-center">
+                <p>{[church.address, church.city].filter(Boolean).join(", ")}</p>
+            </div>
+        );
+    }
 
     const center: [number, number] = [church.latitude, church.longitude];
     const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${church.latitude},${church.longitude}`;

@@ -4,7 +4,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { List, Map as MapIcon, MessageCircle, Play } from "lucide-react";
-import { calculateDistance } from "@/lib/utils/geolocation";
+import { calculateDistance, hasValidCoordinates } from "@/lib/utils/geolocation";
 import type { ChurchListItem, Coordinates } from "@/lib/types/church";
 import ChurchCard from "@/components/church/ChurchCard";
 import ChurchFilters from "@/components/church/ChurchFilters";
@@ -71,7 +71,7 @@ export default function ChurchClient({ initialChurches }: ChurchClientProps) {
             list = list.map((c) => ({
                 ...c,
                 distance:
-                    c.latitude != null && c.longitude != null
+                    hasValidCoordinates(c)
                         ? Math.round(
                             calculateDistance(userLocation, {
                                 latitude: c.latitude,

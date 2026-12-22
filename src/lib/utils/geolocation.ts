@@ -1,5 +1,12 @@
 import type { ChurchListItem, ChurchWithDistance, Coordinates } from '@/lib/types/church';
 
+/** Reject malformed CMS values before passing them to Leaflet or distance calculations. */
+export function hasValidCoordinates(point: Partial<Coordinates>): point is Coordinates {
+    const { latitude, longitude } = point;
+    return typeof latitude === 'number' && Math.abs(latitude) <= 90
+        && typeof longitude === 'number' && Math.abs(longitude) <= 180;
+}
+
 /**
  * Wraps the browser Geolocation API in a Promise.
  * Returns the user's current coordinates or throws a descriptive error.
@@ -88,7 +95,7 @@ export function sortByDistance(
     return churches
         .map((church) => {
             const distance =
-                church.latitude != null && church.longitude != null
+                hasValidCoordinates(church)
                     ? Math.round(
                         calculateDistance(userCoords, {
                             latitude: church.latitude,

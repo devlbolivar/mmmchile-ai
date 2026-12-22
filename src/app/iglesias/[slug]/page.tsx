@@ -6,6 +6,7 @@ import Image from "next/image";
 import { MapPin, Navigation, MessageCircle, Clock } from "lucide-react";
 import { sanityFetch } from "@/lib/sanity/client";
 import { GET_CHURCH_BY_SLUG_QUERY, GET_ALL_CHURCH_SLUGS_QUERY } from "@/lib/sanity/queries";
+import { hasValidCoordinates } from "@/lib/utils/geolocation";
 import type { Church } from "@/lib/types/church";
 import Breadcrumb from "@/components/shared/Breadcrumb";
 import { urlForImage } from "@/lib/sanity/image";
@@ -71,9 +72,11 @@ export default async function ChurchSlugPage({ params }: Props) {
         ? `https://wa.me/${church.whatsapp.replace(/\+/g, "")}?text=${encodeURIComponent(WA_MESSAGE)}`
         : null;
     const mapsUrl =
-        church.latitude != null && church.longitude != null
+        hasValidCoordinates(church)
             ? `https://www.google.com/maps/dir/?api=1&destination=${church.latitude},${church.longitude}`
-            : null;
+            : church.address
+                ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${church.address}, ${church.city}, Chile`)}`
+                : null;
 
     const pastorInitial = church.pastorName
         ? church.pastorName.split(" ").pop()?.[0] ?? "P"
@@ -90,7 +93,7 @@ export default async function ChurchSlugPage({ params }: Props) {
             addressLocality: church.city,
             addressCountry: "CL",
         },
-        ...(church.latitude && church.longitude
+        ...(hasValidCoordinates(church)
             ? { geo: { "@type": "GeoCoordinates", latitude: church.latitude, longitude: church.longitude } }
             : {}),
         ...(church.phone ? { telephone: church.phone } : {}),
