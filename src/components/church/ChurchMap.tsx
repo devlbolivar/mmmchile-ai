@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
+import { hasValidCoordinates } from "@/lib/utils/geolocation";
 import type { ChurchListItem, Coordinates } from "@/lib/types/church";
 
 // ── Custom church marker icon (blue pin with cross) ──
@@ -152,7 +153,7 @@ export default function ChurchMap({
 
                 {/* Church markers */}
                 {churches.map((church) => {
-                    if (church.latitude == null || church.longitude == null) return null;
+                    if (!hasValidCoordinates(church)) return null;
                     const isSelected = church._id === selectedId;
                     const waUrl = church.whatsapp
                         ? `https://wa.me/${church.whatsapp.replace(/\+/g, "")}?text=${encodeURIComponent(WA_MESSAGE)}`
